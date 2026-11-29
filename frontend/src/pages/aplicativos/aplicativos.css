@@ -1,0 +1,9 @@
+.apps-heading-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.apps-summary { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 12px; margin-bottom: 16px; }
+.apps-summary div { display: grid; gap: 2px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); }
+.apps-summary strong { color: var(--c-620c1f); font-size: 24px; }
+.apps-summary span { color: var(--muted); font-size: 13px; }
+.apps-toolbar { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.apps-search { flex: 0 1 340px; }
+.apps-tip { display: flex; align-items: center; gap: 6px; margin: 0; color: var(--muted); font-size: 13px; }
+.apps-warning { color: var(--c-895407); font-size: 12px; }

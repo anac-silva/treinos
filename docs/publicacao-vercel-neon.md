@@ -85,3 +85,14 @@ Essas etapas dependem da conexão às contas Neon e Vercel e das URLs reais.
 Referências: [NestJS na Vercel](https://vercel.com/docs/frameworks/backend/nestjs),
 [proxy por rewrites](https://vercel.com/docs/routing/rewrites),
 [Prisma com Neon](https://neon.com/docs/guides/prisma).
+
+## Atualização de novembro/2026 (tema, app do aluno, carga e PDF)
+
+Antes de publicar a API com esta versão, aplique as migrations novas no Neon (`npm run migrate:deploy` na pasta `backend`, com `DATABASE_URL` de produção):
+
+- `20261128000000_theme_settings`: tom e modo claro/escuro do site.
+- `20261128010000_student_access`: acesso do aluno ao app (`/aluno`) e sessões do aluno.
+- `20261129000000_exercise_load`: carga sugerida em cada exercício.
+- `20261129010000_pdf_theme`: grupo muscular, tema do PDF por aluno, frequência, data de início e tempo aproximado.
+
+Variável opcional na API: `STUDENT_SESSION_TTL_DAYS` (padrão 30, de 1 a 90), por quanto tempo o aluno fica conectado no app.

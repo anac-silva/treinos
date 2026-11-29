@@ -28,13 +28,13 @@
 .workspace.client-profile-page .assessment-measurement-heading h3 { font-size: 18px; color: var(--wine); }
 .workspace.client-profile-page .student-overview-panel h2 { font-size: 16px; }
 .workspace.client-profile-page .evolution-chart header h3 { font-size: 15px; }
-.workspace.client-profile-page .assessment-measurement-list { padding: 10px 12px; border: 1px solid #eee4e8; border-radius: 10px; background: #fff; }
-.workspace.client-profile-page .assessment-measurement-columns { padding: 6px 8px; border-radius: 5px; background: #f5eff2; color: #65404f; font-weight: 600; }
+.workspace.client-profile-page .assessment-measurement-list { padding: 10px 12px; border: 1px solid var(--c-eee4e8); border-radius: 10px; background: var(--c-ffffff); }
+.workspace.client-profile-page .assessment-measurement-columns { padding: 6px 8px; border-radius: 5px; background: var(--c-f5eff2); color: var(--c-65404f); font-weight: 600; }
 .workspace.client-profile-page .assessment-measurement-field { padding: 2px 8px; border-radius: 5px; }
-.workspace.client-profile-page .assessment-measurement-field:nth-of-type(even) { background: #fcf8fa; }
-.workspace.client-profile-page .assessment-measurement-field > label { color: #45303a; font-weight: 550; }
-.workspace.client-profile-page .assessment-comparison-date { color: #76636d; }
-.workspace.client-profile-page .assessment-guide-column .assessment-observations { color: #593141; font-weight: 600; }
+.workspace.client-profile-page .assessment-measurement-field:nth-of-type(even) { background: var(--c-fcf8fa); }
+.workspace.client-profile-page .assessment-measurement-field > label { color: var(--c-45303a); font-weight: 550; }
+.workspace.client-profile-page .assessment-comparison-date { color: var(--c-76636d); }
+.workspace.client-profile-page .assessment-guide-column .assessment-observations { color: var(--c-593141); font-weight: 600; }
 .workspace.client-profile-page .section-heading > .button { min-height: 34px; font-size: 12px; }
 @media (max-width: 760px) {
   .app-layout > .workspace.client-profile-page { padding: 10px 12px; }

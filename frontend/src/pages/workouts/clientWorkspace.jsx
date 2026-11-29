@@ -8,6 +8,7 @@ import SheetEditor from './sheetEditor';
 import SheetChooser from './sheetChooser';
 import SheetCard from './sheetCard';
 import SheetPagination from './sheetPagination';
+import PdfThemePanel from './pdfThemePanel';
 
 export default function ClientWorkspace({ clientId, library, exercises }) {
   const { data: client, loading, error } = useRemote(`/clients/${clientId}`);
@@ -29,6 +30,7 @@ export default function ClientWorkspace({ clientId, library, exercises }) {
           : <div className="sheet-toolbar sheet-main-actions"><button type="button" className="button button-primary" onClick={() => setEditor({ kind: 'sheet' })}><FiPlus />Nova ficha</button><button type="button" className="button button-outline" onClick={() => setEditor({ kind: 'choose' })}><FiCopy />Copiar ficha completa</button></div>}
     {!editor && <>
       {current ? <SheetCard sheet={current} onCopy={client.status === 'ACTIVE' ? (source) => setEditor({ kind: 'sheet', source }) : null} onAdjust={client.status === 'ACTIVE' ? (source) => setEditor({ kind: 'sheet', source }) : null} onTemplate={(source) => setEditor({ kind: 'template', source })} /> : <p className="catalog-empty">Este aluno ainda não tem uma ficha atual.</p>}
+      <PdfThemePanel client={client} onChanged={library.reload} />
       {<details className="sheet-history"><summary>Histórico de fichas ({library.total})</summary><p className="catalog-empty">As versões anteriores preservam todos os treinos e exercícios.</p><label className="field">Buscar ficha anterior<input type="search" value={query} onChange={(event) => setQuery(event.target.value)} /></label><SheetPagination library={library} />{history.map((sheet) => <SheetCard key={sheet.id} sheet={sheet} onCopy={client.status === 'ACTIVE' ? (source) => setEditor({ kind: 'sheet', source }) : null} onTemplate={(source) => setEditor({ kind: 'template', source })} />)}</details>}
     </>}
   </ClientPanel>;

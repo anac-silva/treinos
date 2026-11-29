@@ -15,20 +15,20 @@
 .clients-search-input input { padding-left: 36px; }
 .clients-results { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) 64px; flex: 1; min-height: 0; }
 .clients-page .clients-table { table-layout: fixed; align-self: start; }
-.clients-page .clients-table th { height: 40px; background: #f3f2f2; color: #45353b; }
+.clients-page .clients-table th { height: 40px; background: var(--c-f3f2f2); color: var(--c-45353b); }
 .clients-table th:first-child { width: 26%; }
 .clients-table th:nth-child(2) { width: 20%; }
 .clients-table th:nth-child(3) { width: 12%; }
 .clients-table th:nth-child(4) { width: 15%; }
 .clients-table th:nth-child(5) { width: 12%; }
 .clients-table th:last-child { width: 15%; }
-.assessment-overdue { color: #d51c35; font-weight: 700; }
+.assessment-overdue { color: var(--c-d51c35); font-weight: 700; }
 .assessment-not-recorded { color: var(--muted); }
 .client-row-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 14px; white-space: normal; }
 .client-delete { padding: 4px 0; border: 0; color: var(--wine); background: transparent; font-size: 12px; cursor: pointer; }
 .clients-page .clients-table td { height: 52px; max-height: 52px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
-.clients-table tbody tr:hover { background: #fcf6f7; }
-.clients-table .client-name { display: flex; min-width: 0; align-items: center; color: #45353b; }
+.clients-table tbody tr:hover { background: var(--c-fcf6f7); }
+.clients-table .client-name { display: flex; min-width: 0; align-items: center; color: var(--c-45353b); }
 .client-name .avatar { flex-shrink: 0; }
 .client-name strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .clients-table .client-edit { color: var(--red); font-weight: 600; }

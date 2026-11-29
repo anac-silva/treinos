@@ -19,12 +19,13 @@ export default function BlockFields({ block, onChange, exercises }) {
       <label className="field">Nome do treino<input required maxLength={100} value={block.title} onChange={(event) => update('title', event.target.value)} placeholder="Ex.: Superiores — costas e bíceps" /></label>
       <label className="field">Nível<select value={block.level} onChange={(event) => update('level', event.target.value)}>{workoutLevels.map((level) => <option key={level.value} value={level.value}>{level.label}</option>)}</select></label>
       <label className="field">Foco<input maxLength={100} value={block.focus} onChange={(event) => update('focus', event.target.value)} placeholder="Ex.: Superiores, Inferiores, Corpo inteiro" /></label>
+      <label className="field">Tempo aprox. (min)<input type="number" min="1" max="600" value={block.durationMinutes ?? ''} onChange={(event) => update('durationMinutes', event.target.value)} placeholder="Ex.: 75" /></label>
     </div>
     <details className="block-notes" open={block.notes ? true : undefined}><summary>Orientações deste treino</summary><label className="field"><span className="sr-only">Orientações do treino</span><textarea maxLength={5000} value={block.notes} onChange={(event) => update('notes', event.target.value)} /></label></details>
     <div className="workout-add-exercise">
       <label className="field">Adicionar exercício<select value={selected} onChange={(event) => setSelected(event.target.value)}><option value="">Selecione um exercício</option>{exercises.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}</select></label>
       <button type="button" className="button button-outline workout-action-new" disabled={!selected} onClick={() => {
-        update('exercises', [...block.exercises, { localId: crypto.randomUUID(), exerciseId: selected, sets: '3', repetitions: '10', restSeconds: '60', notes: '' }]); setSelected('');
+        update('exercises', [...block.exercises, { localId: crypto.randomUUID(), exerciseId: selected, sets: '3', repetitions: '10', restSeconds: '60', load: '', notes: '' }]); setSelected('');
       }}><FiPlus /> Adicionar</button>
     </div>
     {!exercises.length && <p className="catalog-empty">Cadastre exercícios em <Link to="/configuracoes">Configurações</Link>.</p>}
@@ -35,6 +36,7 @@ export default function BlockFields({ block, onChange, exercises }) {
         <label className="field">Séries<input required type="number" min="1" max="30" value={item.sets} onChange={(event) => updateExercise(index, 'sets', event.target.value)} /></label>
         <label className="field">Repetições<input required maxLength={40} value={item.repetitions} onChange={(event) => updateExercise(index, 'repetitions', event.target.value)} /></label>
         <label className="field">Descanso (s)<input type="number" min="0" max="3600" value={item.restSeconds} onChange={(event) => updateExercise(index, 'restSeconds', event.target.value)} /></label>
+        <label className="field">Carga<input maxLength={40} value={item.load || ''} onChange={(event) => updateExercise(index, 'load', event.target.value)} placeholder="Ex.: 12 kg" /></label>
         <label className="field">Observações<input maxLength={1000} value={item.notes} onChange={(event) => updateExercise(index, 'notes', event.target.value)} /></label>
       </div>
       <div className="workout-row-tools">

@@ -1,7 +1,7 @@
 import { BsHouseDoor } from "react-icons/bs";
 import { MdOutlinePeopleAlt } from "react-icons/md";
 import { FaRegCalendarCheck } from "react-icons/fa";
-import { FiActivity, FiSettings } from "react-icons/fi";
+import { FiActivity, FiSettings, FiSmartphone } from "react-icons/fi";
 import logo from "../../assets/Logo de Movimento e Longevidade.png";
 import { NavLink } from "react-router-dom";
 import { useAuth } from '../../contexts/authContext';
@@ -37,6 +37,10 @@ export function Sidebar() {
                 <NavLink to="/treinos" className="sidebar-link">
                     <FiActivity />
                     <span>Modelos de treino</span>
+                </NavLink>
+                <NavLink to="/aplicativos" className="sidebar-link">
+                    <FiSmartphone />
+                    <span>Aplicativos</span>
                 </NavLink>
                 <NavLink to="/configuracoes" className="sidebar-link">
                     <FiSettings /><span>Configurações</span>

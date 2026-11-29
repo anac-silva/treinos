@@ -31,6 +31,7 @@ export class WorkoutsService {
           level: dto.level,
           focus: dto.focus || null,
           notes: dto.notes ?? null,
+          durationMinutes: dto.durationMinutes ?? null,
           isActive: Boolean(dto.clientId),
           exercises: {
             create: dto.exercises.map((exercise, position) => ({
@@ -39,6 +40,7 @@ export class WorkoutsService {
               sets: exercise.sets,
               repetitions: exercise.repetitions,
               restSeconds: exercise.restSeconds ?? null,
+              load: exercise.load || null,
               notes: exercise.notes ?? null,
             })),
           },
@@ -83,9 +85,10 @@ export class WorkoutsService {
       await tx.workoutExercise.deleteMany({ where: { workoutPlanId: id } });
       return tx.workoutPlan.update({ where: { id }, data: {
         title: dto.title, level: dto.level, focus: dto.focus || null, notes: dto.notes || null,
+        durationMinutes: dto.durationMinutes ?? null,
         exercises: { create: dto.exercises.map((item, position) => ({
           exerciseId: item.exerciseId, position, sets: item.sets, repetitions: item.repetitions,
-          restSeconds: item.restSeconds ?? null, notes: item.notes || null,
+          restSeconds: item.restSeconds ?? null, load: item.load || null, notes: item.notes || null,
         })) },
       }, include: workoutInclude });
     });
