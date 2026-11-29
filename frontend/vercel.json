@@ -6,7 +6,7 @@
   "rewrites": [
     {
       "source": "/api/:path*",
-      "destination": "https://treinos-api-ana-carolina-silvas-projects.vercel.app/:path*"
+      "destination": "https://treinos-api-omega.vercel.app/:path*"
     },
     {
       "source": "/((?!api(?:/|$)).*)",
