@@ -9,6 +9,8 @@ export default function SheetEditor({ client, source, library, exercises, onClos
   const initialLevel = { Iniciante: 'BASIC', Intermediário: 'INTERMEDIATE', Avançado: 'ADVANCED' }[client?.experienceLevel] || 'BASIC';
   const [title, setTitle] = useState(source?.title || '');
   const [notes, setNotes] = useState(source?.notes || '');
+  const [frequency, setFrequency] = useState(source?.frequency || '');
+  const [startsOn, setStartsOn] = useState(() => source?.startsOn?.slice(0, 10) || new Date().toLocaleDateString('sv-SE', { timeZone: 'America/Sao_Paulo' }));
   const [blocks, setBlocks] = useState(() => source?.blocks.map((block) => blockDraft(block)) || []);
   const [active, setActive] = useState(0);
   const [picker, setPicker] = useState(null);
@@ -33,7 +35,7 @@ export default function SheetEditor({ client, source, library, exercises, onClos
     if (invalid !== -1) { setActive(invalid); setError(`Confira o treino ${blockLetter(invalid)}: informe nome e pelo menos um exercício com séries e repetições válidas.`); return; }
     setBusy(true);
     try {
-      await api('/workout-sheets', { method: 'POST', body: { clientId: client?.id || null, title: title.trim(), notes: notes.trim() || null, sourceSheetId: source?.id || null, blocks: blocks.map(blockPayload) } });
+      await api('/workout-sheets', { method: 'POST', body: { clientId: client?.id || null, title: title.trim(), notes: notes.trim() || null, frequency: frequency.trim() || null, startsOn: startsOn || null, sourceSheetId: source?.id || null, blocks: blocks.map(blockPayload) } });
       onSaved();
     } catch (error) { setError(error.message); } finally { setBusy(false); }
   }
@@ -42,6 +44,10 @@ export default function SheetEditor({ client, source, library, exercises, onClos
     {error && <p role="alert" className="catalog-error">{error}</p>}
     <form onSubmit={submit}><fieldset className="workout-editor-fields" disabled={busy}>
       <label className="field">Nome da ficha<input required maxLength={100} value={title} onChange={(event) => setTitle(event.target.value)} placeholder="Ex.: Hipertrofia — ciclo de novembro" /></label>
+      <div className="sheet-meta-fields">
+        <label className="field">Frequência<input maxLength={60} value={frequency} onChange={(event) => setFrequency(event.target.value)} placeholder="Ex.: 5x por semana" /></label>
+        <label className="field">Data de início<input type="date" value={startsOn} onChange={(event) => setStartsOn(event.target.value)} /></label>
+      </div>
       <details className="block-notes"><summary>Orientações gerais da ficha</summary><label className="field"><span className="sr-only">Orientações gerais da ficha</span><textarea maxLength={5000} value={notes} onChange={(event) => setNotes(event.target.value)} /></label></details>
       <div className="sheet-toolbar"><button type="button" className="button button-outline workout-action-new" disabled={blocks.length >= 26} onClick={() => { setBlocks([...blocks, blockDraft(null, initialLevel)]); setActive(blocks.length); setPicker(null); }}><FiPlus />Treino vazio</button><button type="button" className="button button-outline workout-action-template" disabled={blocks.length >= 26} onClick={() => setPicker(picker === 'add' ? null : 'add')}><FiCopy />Adicionar modelo de bloco</button><span className="settings-count">{blocks.length} treino(s) nesta ficha</span></div>
       {picker === 'add' && <TemplatePicker templates={library.templates} onChoose={chooseTemplate} />}

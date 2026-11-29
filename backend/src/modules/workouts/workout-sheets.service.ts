@@ -5,7 +5,9 @@ import { CreateWorkoutSheetDto, ListWorkoutsDto } from './workouts.dto';
 import { workoutInclude } from './workouts.shared';
 
 const sheetInclude = {
-  client: { select: { id: true, name: true, status: true, assessments: { orderBy: [{ assessedOn: 'desc' as const }, { createdAt: 'desc' as const }, { id: 'desc' as const }], take: 1, select: { nextAssessmentOn: true } } } },
+  client: { select: { id: true, name: true, status: true, age: true, heightCm: true, goal: true, pdfTitle: true, pdfColor: true, pdfMascot: true,
+    pdfImages: { orderBy: { position: 'asc' as const }, select: { id: true, position: true } },
+    assessments: { orderBy: [{ assessedOn: 'desc' as const }, { createdAt: 'desc' as const }, { id: 'desc' as const }], take: 1, select: { nextAssessmentOn: true, weightKg: true, heightCm: true } } } },
   sourceSheet: { select: { id: true, title: true } },
   blocks: { include: workoutInclude, orderBy: { position: 'asc' as const } },
 };
@@ -40,14 +42,16 @@ export class WorkoutSheetsService {
       }
       return tx.workoutSheet.create({ data: {
         clientId: dto.clientId || null, title: dto.title, notes: dto.notes || null,
+        frequency: dto.frequency || null, startsOn: dto.startsOn ? new Date(`${dto.startsOn}T00:00:00Z`) : null,
         sourceSheetId: dto.sourceSheetId || null, isActive: Boolean(dto.clientId),
         blocks: { create: dto.blocks.map((block, position) => ({
           title: block.title, level: block.level, focus: block.focus || null, notes: block.notes || null,
+          durationMinutes: block.durationMinutes ?? null,
           clientId: dto.clientId || null, sourcePlanId: block.sourcePlanId || null, position,
           isActive: Boolean(dto.clientId),
           exercises: { create: block.exercises.map((item, index) => ({
             exerciseId: item.exerciseId, position: index, sets: item.sets, repetitions: item.repetitions,
-            restSeconds: item.restSeconds ?? null, notes: item.notes || null,
+            restSeconds: item.restSeconds ?? null, load: item.load || null, notes: item.notes || null,
           })) },
         })) },
       }, include: sheetInclude });

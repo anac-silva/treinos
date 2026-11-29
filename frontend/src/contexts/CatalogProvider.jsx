@@ -14,10 +14,14 @@ export default function CatalogProvider({ children }) {
     const unit = kind === 'measurements' ? values.unit?.trim() : undefined;
     if (kind === 'measurements' && (!unit || unit.length > 20)) return 'Informe uma unidade de até 20 caracteres.';
     try {
-      await api(kind === 'measurements' ? '/measurement-types' : '/exercises', { method: 'POST', body: { name, ...(unit ? { unit } : {}) } });
+      await api(kind === 'measurements' ? '/measurement-types' : '/exercises', { method: 'POST', body: { name, ...(unit ? { unit } : {}), ...(kind === 'exercises' && values.muscleGroup?.trim() ? { muscleGroup: values.muscleGroup.trim() } : {}) } });
       reload();
       return null;
     } catch (error) { return error.message; }
+  }
+  async function updateExercise(id, body) {
+    await api('/exercises/' + id, { method: 'PATCH', body });
+    reload();
   }
   async function updateMeasurement(id, body) {
     await api('/measurement-types/' + id, { method: 'PATCH', body });
@@ -27,6 +31,6 @@ export default function CatalogProvider({ children }) {
     exercises: exercises.data || [], measurements: measurements.data || [],
     exerciseLoading: exercises.loading, exerciseError: exercises.error,
     loading: measurements.loading, error: measurements.error,
-    register, updateMeasurement, reload,
+    register, updateMeasurement, updateExercise, reload,
   }}>{children}</CatalogContext.Provider>;
 }

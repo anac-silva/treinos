@@ -11,6 +11,8 @@ datasource db {
 model AppSettings {
   id Int @id @default(1) @db.SmallInt
   assessmentIntervalDays Int @default(90)
+  themeColor String @default("#580b1e") @db.VarChar(7)
+  themeMode String @default("light") @db.VarChar(5)
 }
 
 model ThrottleBucket {
@@ -74,6 +76,12 @@ model Client {
   appointments    Appointment[]
   workouts        WorkoutPlan[]
   workoutSheets   WorkoutSheet[]
+  studentAccess   StudentAccess?
+  // Tema do PDF da ficha (ex.: "MEDUSA", cor rosa, imagens de fundo).
+  pdfTitle        String?      @db.VarChar(40)
+  pdfColor        String?      @db.VarChar(7)
+  pdfMascot       String?      @db.VarChar(20)
+  pdfImages       ClientThemeImage[]
 
   @@index([status, name])
 }
@@ -82,6 +90,7 @@ model Exercise {
   id        String            @id @default(uuid()) @db.Uuid
   name      String            @db.VarChar(100)
   nameKey   String            @unique @db.VarChar(100)
+  muscleGroup String?         @db.VarChar(40)
   createdAt DateTime          @default(now()) @db.Timestamptz(3)
   workouts  WorkoutExercise[]
 
@@ -102,6 +111,7 @@ model WorkoutPlan {
   title        String            @db.VarChar(100)
   level        WorkoutLevel
   notes        String?
+  durationMinutes Int?
   isActive     Boolean           @default(false)
   createdAt    DateTime          @default(now()) @db.Timestamptz(3)
   exercises    WorkoutExercise[]
@@ -117,6 +127,8 @@ model WorkoutSheet {
   client        Client?        @relation(fields: [clientId], references: [id], onDelete: Restrict)
   title         String         @db.VarChar(100)
   notes         String?
+  frequency     String?        @db.VarChar(60)
+  startsOn      DateTime?      @db.Date
   isActive      Boolean        @default(false)
   sourceSheetId String?        @db.Uuid
   sourceSheet   WorkoutSheet?   @relation("SheetCopies", fields: [sourceSheetId], references: [id], onDelete: SetNull)
@@ -137,6 +149,7 @@ model WorkoutExercise {
   sets          Int
   repetitions   String      @db.VarChar(40)
   restSeconds   Int?
+  load          String?     @db.VarChar(40)
   notes         String?
 
   @@unique([workoutPlanId, position])
@@ -249,4 +262,44 @@ model Session {
 
   @@index([userId, revokedAt])
   @@index([expiresAt])
+}
+
+// Acesso do aluno ao app (separado de Client para que a senha nunca apareça nas consultas de alunos).
+model StudentAccess {
+  clientId           String           @id @db.Uuid
+  client             Client           @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  phoneKey           String           @unique @db.VarChar(20)
+  passwordHash       String
+  mustChangePassword Boolean          @default(true)
+  createdAt          DateTime         @default(now()) @db.Timestamptz(3)
+  updatedAt          DateTime         @updatedAt @db.Timestamptz(3)
+  lastLoginAt        DateTime?        @db.Timestamptz(3)
+  sessions           StudentSession[]
+}
+
+model StudentSession {
+  id            String        @id @default(uuid()) @db.Uuid
+  tokenHash     String        @unique @db.Char(64)
+  csrfTokenHash String        @db.Char(64)
+  clientId      String        @db.Uuid
+  access        StudentAccess @relation(fields: [clientId], references: [clientId], onDelete: Cascade)
+  createdAt     DateTime      @default(now()) @db.Timestamptz(3)
+  expiresAt     DateTime      @db.Timestamptz(3)
+  revokedAt     DateTime?     @db.Timestamptz(3)
+
+  @@index([clientId, revokedAt])
+  @@index([expiresAt])
+}
+
+// Imagens de fundo do PDF de cada aluno (uma por página, em sequência). Guardadas no banco, já reduzidas.
+model ClientThemeImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  clientId  String   @db.Uuid
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  position  Int
+  mimeType  String   @db.VarChar(20)
+  data      Bytes
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@unique([clientId, position])
 }

@@ -1,19 +1,20 @@
 @import "tailwindcss";
+@import "./theme-tokens.css";
 
 @theme {
   /* Cor principal da aplicação */
-  --color-principal: #620C1F;
-  --color-secundaria: #DA1234;
-  --color-detalhes-primaria: #FF6B61;
-  --color-detalhes-secundaria: #F53D3E;
+  --color-principal: var(--c-620c1f);
+  --color-secundaria: var(--c-da1234);
+  --color-detalhes-primaria: var(--c-ff6b61);
+  --color-detalhes-secundaria: var(--c-f53d3e);
 
 
   /* Estrutura da aplicação */
-  --color-background: #FEEEE9;
+  --color-background: var(--c-feeee9);
 
   /* Textos */
-  --color-texto-principal: #3D0918;
-  --color-texto-secundaria: #2F0811;
+  --color-texto-principal: var(--c-3d0918);
+  --color-texto-secundaria: var(--c-2f0811);
 
   /* Estados */
   --color-: #0FA853;
