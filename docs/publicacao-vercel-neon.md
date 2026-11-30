@@ -96,3 +96,7 @@ Antes de publicar a API com esta versão, aplique as migrations novas no Neon (`
 - `20261129010000_pdf_theme`: grupo muscular, tema do PDF por aluno, frequência, data de início e tempo aproximado.
 
 Variável opcional na API: `STUDENT_SESSION_TTL_DAYS` (padrão 30, de 1 a 90), por quanto tempo o aluno fica conectado no app.
+
+## Atualização de 30/11/2026 (demonstrações dos exercícios)
+
+Migration nova: `20261130000000_exercise_demo` (colunas `demoKey` e `demoUrl` em `Exercise`). Vídeos e fontes em `docs/demonstracoes.md`.

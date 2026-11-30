@@ -1,4 +1,4 @@
-import { IsOptional, IsString, Length, MaxLength } from 'class-validator';
+import { IsOptional, IsString, IsUrl, Length, Matches, MaxLength } from 'class-validator';
 import { SearchDto, Trim } from '../../shared/dto';
 
 export class CreateExerciseDto {
@@ -14,6 +14,11 @@ export class UpdateExerciseDto {
   name?: string;
   @IsOptional() @Trim() @IsString() @MaxLength(40)
   muscleGroup?: string | null;
+  // Chave de um vídeo da biblioteca de demonstrações do site (ex.: "leg-press", "ym-leg-extension").
+  @IsOptional() @IsString() @Matches(/^[a-z0-9-]{1,80}$/, { message: 'Demonstração inválida.' })
+  demoKey?: string | null;
+  @IsOptional() @Trim() @IsString() @MaxLength(500) @IsUrl({ protocols: ['https'], require_protocol: true }, { message: 'Use um link https:// válido.' })
+  demoUrl?: string | null;
 }
 
 export class ListExercisesDto extends SearchDto {

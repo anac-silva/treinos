@@ -1,4 +1,7 @@
 import LegacyCatalogImport from './legacyCatalogImport';
+import { FiLink } from 'react-icons/fi';
+import DemoPicker from './demoPicker';
+import { demoByKey } from '../../lib/demoLibrary';
 import AssessmentSettings from './assessmentSettings';
 import ThemeSettings from './themeSettings';
 import { useState } from "react";
@@ -7,6 +10,19 @@ import { FiPlus, FiSearch } from "react-icons/fi";
 import { useCatalog } from "../../contexts/catalogContext";
 
 const MUSCLE_GROUPS = ['Perna', 'Glúteo', 'Peitoral', 'Costas', 'Costas / Tríceps', 'Ombro', 'Bíceps', 'Tríceps', 'Antebraço', 'Abdômen', 'Panturrilha', 'Aeróbico', 'Mobilidade'];
+
+/** Demonstração do exercício (vídeo da biblioteca ou link), mostrada no app do aluno pelo botão ⓘ. */
+function DemoCell({ item }) {
+  const catalog = useCatalog();
+  const [open, setOpen] = useState(false);
+  const demo = demoByKey(item.demoKey);
+  return <span className="demo-cell">
+    {demo ? <img src={demo.poster} alt="" className="demo-thumb" /> : item.demoUrl ? <span className="demo-thumb demo-thumb-link" aria-hidden="true"><FiLink /></span> : null}
+    <span className="demo-cell-text">{demo ? demo.name : item.demoUrl ? 'Link externo' : <span className="demo-none">Sem demonstração</span>}</span>
+    <button type="button" className="button button-outline demo-cell-button" onClick={() => setOpen(true)}>{demo || item.demoUrl ? 'Trocar' : 'Escolher'}</button>
+    {open && <DemoPicker exercise={item} onClose={() => setOpen(false)} onSave={(body) => catalog.updateExercise(item.id, body)} />}
+  </span>;
+}
 
 /** Grupo muscular do exercício, editado direto na tabela (salva ao sair do campo). */
 function MuscleGroupInput({ item }) {
@@ -68,9 +84,9 @@ function CatalogSection({ kind, title, description, withUnit = false }) {
       {withUnit && catalog.error && <p role="alert">{catalog.error} <button type="button" onClick={catalog.reload}>Tentar novamente</button></p>}
       {!withUnit && catalog.exerciseLoading && <p role="status">Carregando exercícios…</p>}
       {!withUnit && catalog.exerciseError && <p role="alert">{catalog.exerciseError} <button type="button" onClick={catalog.reload}>Tentar novamente</button></p>}
-      <div className="table-wrap"><table className="data-table"><thead><tr><th scope="col">Nome</th>{withUnit ? <><th scope="col">Unidade de medida</th><th>Ações</th></> : <th scope="col">Grupo muscular (PDF)</th>}</tr></thead>
-        <tbody>{items.map((item) => <tr key={item.id}><td>{item.name}</td>{withUnit ? <><td>{item.unit}</td><td><MeasurementActions item={item} /></td></> : <td><MuscleGroupInput item={item} /></td>}</tr>)}
-          {!items.length && <tr><td colSpan={withUnit ? 3 : 2}>Nenhum cadastro encontrado.</td></tr>}
+      <div className="table-wrap"><table className="data-table"><thead><tr><th scope="col">Nome</th>{withUnit ? <><th scope="col">Unidade de medida</th><th>Ações</th></> : <><th scope="col">Grupo muscular (PDF)</th><th scope="col">Demonstração (app)</th></>}</tr></thead>
+        <tbody>{items.map((item) => <tr key={item.id}><td>{item.name}</td>{withUnit ? <><td>{item.unit}</td><td><MeasurementActions item={item} /></td></> : <><td><MuscleGroupInput item={item} /></td><td><DemoCell item={item} /></td></>}</tr>)}
+          {!items.length && <tr><td colSpan={3}>Nenhum cadastro encontrado.</td></tr>}
         </tbody></table></div>
       {!withUnit && <datalist id="muscle-groups">{MUSCLE_GROUPS.map((value) => <option key={value} value={value} />)}</datalist>}
     </section>

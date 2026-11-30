@@ -91,3 +91,22 @@
 .aluno-empty h1 { font-size: 20px; }
 .aluno-empty p { color: var(--muted); }
 .aluno-install { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; border: 1px dashed var(--c-e6dadd); border-radius: 12px; color: var(--c-6b1730); background: transparent; font: inherit; font-weight: 700; cursor: pointer; }
+
+/* ⓘ demonstração do exercício */
+.aluno-info { display: inline-grid; place-items: center; width: 26px; height: 26px; margin-left: 4px; padding: 0; border: 0; border-radius: 50%; color: var(--wine); background: var(--c-fbe6ec); vertical-align: -6px; cursor: pointer; }
+.aluno-info svg { display: block; width: 16px; height: 16px; }
+.aluno-demo { width: min(100% - 24px, 520px); max-height: calc(100dvh - 24px); margin: auto; padding: 0; overflow: auto; border: 0; border-radius: 18px; color: var(--c-281c20); background: var(--c-fffefe); box-shadow: 0 24px 60px var(--shadow-28091440); }
+.aluno-demo::backdrop { background: rgba(10, 4, 6, .72); }
+.aluno-demo-card { display: grid; gap: 12px; padding: 16px; }
+.aluno-demo-card header { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+.aluno-demo-card h2 { margin: 0; font-size: 18px; line-height: 1.3; }
+.aluno-demo-close { display: grid; flex: 0 0 auto; place-items: center; width: 36px; height: 36px; padding: 0; border: 0; border-radius: 10px; color: var(--muted); background: var(--c-f4efef); cursor: pointer; }
+.aluno-demo-close svg { display: block; width: 18px; height: 18px; }
+.aluno-demo-video { overflow: hidden; border-radius: 12px; background: #000; aspect-ratio: 16 / 9; }
+.aluno-demo-video.is-portrait { aspect-ratio: 9 / 16; max-height: 62dvh; margin: 0 auto; }
+.aluno-demo-video video { display: block; width: 100%; height: 100%; object-fit: cover; }
+.aluno-demo-note { margin: 0; color: var(--c-45353b); font-size: 14px; line-height: 1.45; }
+.aluno-demo-link { display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-decoration: none; }
+.aluno-demo-link svg { display: block; width: 18px; height: 18px; }
+.aluno-demo-credit { margin: -4px 0 0; color: var(--muted); font-size: 11px; text-align: right; }
+.aluno-demo-credit a { color: inherit; }
