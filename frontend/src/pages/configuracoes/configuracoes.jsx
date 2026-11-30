@@ -1,10 +1,11 @@
 import LegacyCatalogImport from './legacyCatalogImport';
 import { FiLink } from 'react-icons/fi';
 import DemoPicker from './demoPicker';
+import GroupCombobox from '../../components/groupCombobox';
 import { demoByKey } from '../../lib/demoLibrary';
 import AssessmentSettings from './assessmentSettings';
 import ThemeSettings from './themeSettings';
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { FiPlus, FiSearch } from "react-icons/fi";
 import { useCatalog } from "../../contexts/catalogContext";
@@ -29,15 +30,17 @@ function MuscleGroupInput({ item }) {
   const catalog = useCatalog();
   const [value, setValue] = useState(item.muscleGroup || "");
   const [state, setState] = useState("");
-  async function save() {
-    if (value.trim() === (item.muscleGroup || "")) return;
+  const saved = useRef(item.muscleGroup || "");
+  async function save(next) {
+    const clean = next.trim();
+    if (clean === saved.current) return;
     setState("saving");
-    try { await catalog.updateExercise(item.id, { muscleGroup: value.trim() || null }); setState("saved"); }
+    try { await catalog.updateExercise(item.id, { muscleGroup: clean || null }); saved.current = clean; setValue(clean); setState("saved"); }
     catch { setState("error"); }
   }
   return <span className="muscle-group-cell">
-    <input aria-label={`Grupo muscular de ${item.name}`} maxLength={40} list="muscle-groups" value={value} placeholder="Sem grupo"
-      onChange={(event) => { setValue(event.target.value); setState(""); }} onBlur={save} onKeyDown={(event) => { if (event.key === 'Enter') event.currentTarget.blur(); }} />
+    <GroupCombobox ariaLabel={`Grupo muscular de ${item.name}`} value={value} options={MUSCLE_GROUPS} placeholder="Sem grupo"
+      onChange={(next) => { setValue(next); setState(""); }} onCommit={save} />
     <small aria-live="polite">{state === "saving" ? "Salvando…" : state === "saved" ? "Salvo" : state === "error" ? "Erro ao salvar" : ""}</small>
   </span>;
 }
@@ -74,7 +77,7 @@ function CatalogSection({ kind, title, description, withUnit = false }) {
           <input required maxLength={20} value={unit} onChange={(event) => setUnit(event.target.value)} placeholder="Ex: cm, kg, %, mm" />
         </label>}
         {!withUnit && <label className="field catalog-unit">Grupo muscular
-          <input maxLength={40} list="muscle-groups" value={group} onChange={(event) => setGroup(event.target.value)} placeholder="Ex: Perna, Glúteo" />
+          <GroupCombobox ariaLabel="Grupo muscular" value={group} options={MUSCLE_GROUPS} placeholder="Ex: Perna, Glúteo" onChange={setGroup} />
         </label>}
         <button type="submit" disabled={busy} className="button button-primary button-dark"><FiPlus aria-hidden="true" /> {busy ? 'Salvando…' : 'Cadastrar'}</button>
       </form>
@@ -88,7 +91,6 @@ function CatalogSection({ kind, title, description, withUnit = false }) {
         <tbody>{items.map((item) => <tr key={item.id}><td>{item.name}</td>{withUnit ? <><td>{item.unit}</td><td><MeasurementActions item={item} /></td></> : <><td><MuscleGroupInput item={item} /></td><td><DemoCell item={item} /></td></>}</tr>)}
           {!items.length && <tr><td colSpan={3}>Nenhum cadastro encontrado.</td></tr>}
         </tbody></table></div>
-      {!withUnit && <datalist id="muscle-groups">{MUSCLE_GROUPS.map((value) => <option key={value} value={value} />)}</datalist>}
     </section>
   );
 }
