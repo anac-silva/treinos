@@ -126,7 +126,7 @@ export class StudentService implements OnModuleInit {
       select: { id: true, title: true, notes: true, createdAt: true,
         client: { select: { name: true, goal: true, assessments: { orderBy: [{ assessedOn: 'desc' }, { createdAt: 'desc' }, { id: 'desc' }], take: 1, select: { nextAssessmentOn: true } } } },
         blocks: { orderBy: { position: 'asc' }, select: { id: true, position: true, title: true, focus: true, level: true, notes: true,
-          exercises: { orderBy: { position: 'asc' }, select: { id: true, sets: true, repetitions: true, restSeconds: true, load: true, notes: true, exercise: { select: { name: true, muscleGroup: true } } } } } } },
+          exercises: { orderBy: { position: 'asc' }, select: { id: true, sets: true, repetitions: true, restSeconds: true, load: true, notes: true, exercise: { select: { name: true, muscleGroup: true, demoKey: true, demoUrl: true } } } } } } },
     });
     if (!sheet) return { sheet: null };
     const { client, ...rest } = sheet;

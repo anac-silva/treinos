@@ -24,6 +24,8 @@ export class ExercisesService {
     const data = {
       ...(dto.name !== undefined && { name: dto.name, nameKey: this.nameKey(dto.name) }),
       ...(dto.muscleGroup !== undefined && { muscleGroup: dto.muscleGroup || null }),
+      ...(dto.demoKey !== undefined && { demoKey: dto.demoKey || null }),
+      ...(dto.demoUrl !== undefined && { demoUrl: dto.demoUrl || null }),
     };
     try {
       return await this.database.exercise.update({ where: { id }, data });

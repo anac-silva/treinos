@@ -91,6 +91,9 @@ model Exercise {
   name      String            @db.VarChar(100)
   nameKey   String            @unique @db.VarChar(100)
   muscleGroup String?         @db.VarChar(40)
+  // Demonstração: vídeo da biblioteca do site (/demos/<demoKey>.mp4) ou link externo.
+  demoKey   String?           @db.VarChar(80)
+  demoUrl   String?           @db.VarChar(500)
   createdAt DateTime          @default(now()) @db.Timestamptz(3)
   workouts  WorkoutExercise[]
 

@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FiCheck, FiDownload, FiLogOut, FiRefreshCw, FiWifiOff } from 'react-icons/fi';
+import { FiCheck, FiDownload, FiExternalLink, FiInfo, FiLogOut, FiRefreshCw, FiWifiOff, FiX } from 'react-icons/fi';
+import { useModal } from '../../components/useModal';
+import { demoByKey } from '../../lib/demoLibrary';
 import logo from '../../assets/Logo de Movimento e Longevidade.png';
 import { applyTheme } from '../../lib/theme';
 import { rowLayout } from '../../lib/exportWorkoutPdf';
@@ -115,7 +117,28 @@ const loadNumber = (load) => (String(load || '').match(/\d+(?:[.,]\d+)?/) || [''
 const restUntil = (seconds) => Date.now() + seconds * 1000;
 const formatClock = (seconds) => `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
 
+/** Janela da demonstração: vídeo em loop (biblioteca do site) e/ou link externo. */
+function DemoSheet({ item, onClose }) {
+  const ref = useModal();
+  const demo = demoByKey(item.exercise.demoKey);
+  const url = item.exercise.demoUrl;
+  return <dialog ref={ref} className="aluno-demo" aria-labelledby="aluno-demo-title" onCancel={onClose} onClick={(event) => { if (event.target === event.currentTarget) onClose(); }}>
+    <div className="aluno-demo-card">
+      <header><h2 id="aluno-demo-title">{item.exercise.name}</h2>
+        <button type="button" className="aluno-demo-close" aria-label="Fechar" onClick={onClose}><FiX aria-hidden="true" /></button></header>
+      {demo && <div className={'aluno-demo-video' + (demo.portrait ? ' is-portrait' : '')}>
+        <video src={demo.video} poster={demo.poster} autoPlay loop muted playsInline aria-label={`Demonstração: ${demo.name}`} />
+      </div>}
+      {item.notes && <p className="aluno-demo-note"><strong>Dica do personal:</strong> {item.notes}</p>}
+      {url && <a className="aluno-button aluno-demo-link" href={url} target="_blank" rel="noopener noreferrer"><FiExternalLink aria-hidden="true" /> {demo ? 'Ver mais sobre a execução' : 'Ver como fazer'}</a>}
+      {demo?.source === 'ymove' && <p className="aluno-demo-credit">Vídeo: <a href="https://ymove.app/free-exercise-videos" target="_blank" rel="noopener noreferrer">YMove</a></p>}
+    </div>
+  </dialog>;
+}
+
 function ExerciseCard({ item, index, sets, weight, onWeight, onCompleteSet, onUndoSet }) {
+  const [showDemo, setShowDemo] = useState(false);
+  const hasDemo = Boolean(demoByKey(item.exercise.demoKey) || item.exercise.demoUrl);
   const rest = formatRest(item.restSeconds);
   const total = item.sets;
   const doneCount = Math.min(sets.length, total);
@@ -124,7 +147,8 @@ function ExerciseCard({ item, index, sets, weight, onWeight, onCompleteSet, onUn
   const meta = (layout === 'cardio' ? [item.repetitions] : layout === 'time' ? [`${total} × ${item.repetitions}`] : [`${total} × ${item.repetitions}`, item.load, rest]).filter(Boolean).join(' · ');
   return <li className={'aluno-exercise' + (finished ? ' is-done' : '')}>
     <div className="aluno-exercise-head">
-      <h3><span className="aluno-exercise-index">{finished ? <FiCheck aria-label="Concluído" /> : `${index + 1}.`}</span> {item.exercise.name}</h3>
+      <h3><span className="aluno-exercise-index">{finished ? <FiCheck aria-label="Concluído" /> : `${index + 1}.`}</span> {item.exercise.name}
+        {hasDemo && <button type="button" className="aluno-info" aria-label={`Como fazer: ${item.exercise.name}`} onClick={() => setShowDemo(true)}><FiInfo aria-hidden="true" /></button>}</h3>
       <span className="aluno-set-count" aria-label={`${doneCount} de ${total} séries feitas`}>{doneCount}/{total}</span>
     </div>
     <p className="aluno-exercise-meta"><span>{meta}</span>{finished && <button type="button" className="aluno-undo" onClick={onUndoSet}>Desfazer</button>}</p>
@@ -151,6 +175,7 @@ function ExerciseCard({ item, index, sets, weight, onWeight, onCompleteSet, onUn
       </label>
       <button type="button" className="aluno-set-button" onClick={onCompleteSet} aria-label={`Concluir série ${doneCount + 1} de ${item.exercise.name}`}><FiCheck aria-hidden="true" /></button>
     </div>}
+    {showDemo && <DemoSheet item={item} onClose={() => setShowDemo(false)} />}
   </li>;
 }
 
