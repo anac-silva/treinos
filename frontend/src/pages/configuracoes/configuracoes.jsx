@@ -2,6 +2,10 @@ import LegacyCatalogImport from './legacyCatalogImport';
 import { FiLink } from 'react-icons/fi';
 import DemoPicker from './demoPicker';
 import GroupCombobox from '../../components/groupCombobox';
+import { MUSCLE_GROUPS } from '../../lib/muscleGroups';
+import DemoLibraryProvider from '../../contexts/DemoLibraryProvider';
+import { useDemoLibrary } from '../../contexts/demoLibraryContext';
+import VideoLibrary from './videoLibrary';
 import { demoByKey } from '../../lib/demoLibrary';
 import AssessmentSettings from './assessmentSettings';
 import ThemeSettings from './themeSettings';
@@ -10,16 +14,18 @@ import { Link } from "react-router-dom";
 import { FiPlus, FiSearch } from "react-icons/fi";
 import { useCatalog } from "../../contexts/catalogContext";
 
-const MUSCLE_GROUPS = ['Perna', 'Glúteo', 'Peitoral', 'Costas', 'Costas / Tríceps', 'Ombro', 'Bíceps', 'Tríceps', 'Antebraço', 'Abdômen', 'Panturrilha', 'Aeróbico', 'Mobilidade'];
 
 /** Demonstração do exercício (vídeo da biblioteca ou link), mostrada no app do aluno pelo botão ⓘ. */
 function DemoCell({ item }) {
   const catalog = useCatalog();
   const [open, setOpen] = useState(false);
+  const library = useDemoLibrary();
   const demo = demoByKey(item.demoKey);
+  const mine = !demo && item.demoUrl ? library.byUrl(item.demoUrl) : null;
   return <span className="demo-cell">
-    {demo ? <img src={demo.poster} alt="" className="demo-thumb" /> : item.demoUrl ? <span className="demo-thumb demo-thumb-link" aria-hidden="true"><FiLink /></span> : null}
-    <span className="demo-cell-text">{demo ? demo.name : item.demoUrl ? 'Link externo' : <span className="demo-none">Sem demonstração</span>}</span>
+    {demo ? <img src={demo.poster} alt="" className="demo-thumb" /> : mine?.link?.thumb ? <img src={mine.link.thumb} alt="" className="demo-thumb" referrerPolicy="no-referrer" />
+      : item.demoUrl ? <span className="demo-thumb demo-thumb-link" aria-hidden="true"><FiLink /></span> : null}
+    <span className="demo-cell-text">{demo ? demo.name : mine ? mine.name : item.demoUrl ? 'Link externo' : <span className="demo-none">Sem demonstração</span>}</span>
     <button type="button" className="button button-outline demo-cell-button" onClick={() => setOpen(true)}>{demo || item.demoUrl ? 'Trocar' : 'Escolher'}</button>
     {open && <DemoPicker exercise={item} onClose={() => setOpen(false)} onSave={(body) => catalog.updateExercise(item.id, body)} />}
   </span>;
@@ -97,6 +103,7 @@ function CatalogSection({ kind, title, description, withUnit = false }) {
 
 export default function Configuracoes() {
   return (
+    <DemoLibraryProvider>
     <main className="workspace settings-page">
       <header className="page-heading"><div><h1>Configurações</h1><p>Organize a aparência do sistema, os exercícios e as medições usados nos atendimentos.</p></div></header>
       <p className="notice-banner">Exercícios e medições são salvos no servidor e ficam disponíveis para os treinos e avaliações.</p>
@@ -104,9 +111,11 @@ export default function Configuracoes() {
       <ThemeSettings />
       <AssessmentSettings />
       <CatalogSection kind="exercises" title="Exercícios" description="Cadastre os exercícios disponíveis para seleção nos treinos." />
+      <VideoLibrary />
       <CatalogSection kind="measurements" title="Medições" description="Defina o que será medido e a unidade de cada medição." withUnit />
       <div className="settings-links"><Link className="button button-outline" to="/clientes">Selecionar aluno para avaliação</Link></div>
     </main>
+    </DemoLibraryProvider>
   );
 }
 

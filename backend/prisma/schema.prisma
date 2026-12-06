@@ -13,6 +13,9 @@ model AppSettings {
   assessmentIntervalDays Int @default(90)
   themeColor String @default("#580b1e") @db.VarChar(7)
   themeMode String @default("light") @db.VarChar(5)
+  // Biblioteca de vídeos: vídeos do site que o personal tirou da lista e vídeos dele por link.
+  hiddenDemoKeys String[] @default([])
+  customDemos    Json     @default("[]")
 }
 
 model ThrottleBucket {

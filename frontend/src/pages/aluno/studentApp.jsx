@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import { FiCheck, FiDownload, FiExternalLink, FiInfo, FiLogOut, FiRefreshCw, FiWifiOff, FiX } from 'react-icons/fi';
+import { FiCheck, FiDownload, FiInfo, FiLogOut, FiRefreshCw, FiWifiOff, FiX } from 'react-icons/fi';
 import { useModal } from '../../components/useModal';
+import DemoPlayer from '../../components/demoPlayer';
 import { demoByKey } from '../../lib/demoLibrary';
 import logo from '../../assets/Logo de Movimento e Longevidade.png';
 import { applyTheme } from '../../lib/theme';
@@ -126,11 +127,8 @@ function DemoSheet({ item, onClose }) {
     <div className="aluno-demo-card">
       <header><h2 id="aluno-demo-title">{item.exercise.name}</h2>
         <button type="button" className="aluno-demo-close" aria-label="Fechar" onClick={onClose}><FiX aria-hidden="true" /></button></header>
-      {demo && <div className={'aluno-demo-video' + (demo.portrait ? ' is-portrait' : '')}>
-        <video src={demo.video} poster={demo.poster} autoPlay loop muted playsInline aria-label={`Demonstração: ${demo.name}`} />
-      </div>}
+      <DemoPlayer demo={demo} url={url} title={item.exercise.name} linkClassName="aluno-button aluno-demo-link" />
       {item.notes && <p className="aluno-demo-note"><strong>Dica do personal:</strong> {item.notes}</p>}
-      {url && <a className="aluno-button aluno-demo-link" href={url} target="_blank" rel="noopener noreferrer"><FiExternalLink aria-hidden="true" /> {demo ? 'Ver mais sobre a execução' : 'Ver como fazer'}</a>}
       {demo?.source === 'ymove' && <p className="aluno-demo-credit">Vídeo: <a href="https://ymove.app/free-exercise-videos" target="_blank" rel="noopener noreferrer">YMove</a></p>}
     </div>
   </dialog>;
