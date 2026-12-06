@@ -138,13 +138,26 @@ async function toDataUrl(url) {
   });
 }
 
+async function freshSheet(sheet) {
+  if (!sheet?.id) return sheet;
+  try {
+    const response = await fetch(`${apiBase}/workout-sheets/${sheet.id}`, { credentials: 'include' });
+    if (!response.ok) return sheet;
+    const latest = await response.json();
+    return latest?.blocks ? latest : sheet;
+  } catch { return sheet; }
+}
+
 export async function loadThemeImages(client) {
   if (!client?.id || !client.pdfImages?.length) return [];
   const results = await Promise.allSettled(client.pdfImages.map((image) => toDataUrl(`${apiBase}/clients/${client.id}/pdf-theme/images/${image.id}`)));
   return results.filter((result) => result.status === 'fulfilled').map((result) => result.value);
 }
 
-export async function exportWorkoutPdf(sheet, { professional = '' } = {}) {
+export async function exportWorkoutPdf(current, { professional = '' } = {}) {
+  // Busca a ficha de novo antes de gerar: se a página ficou aberta enquanto grupos,
+  // nomes ou cargas eram alterados em outra tela, o PDF sai com os dados atuais.
+  const sheet = await freshSheet(current);
   const images = await loadThemeImages(sheet.client);
   const frame = document.createElement('iframe');
   frame.title = 'Exportar ficha de treino em PDF';
