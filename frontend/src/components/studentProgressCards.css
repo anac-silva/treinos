@@ -22,3 +22,12 @@
 .student-weight-total { display: inline-flex; align-items: center; gap: 3px; padding: 4px 7px; border-radius: 8px; color: var(--c-008923); background: var(--c-dcfce3); font-size: 12px; font-weight: 700; }
 .student-weight-total small { display: block; font-size: 9px; font-weight: 500; }
 .student-weight-total.increase { color: var(--c-805b18); background: var(--c-fff3d6); }
+
+/* Só dois cards (peso atual e ganho/perda conforme o objetivo). */
+.student-progress-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container client-editor (max-width: 520px) { .student-progress-grid { grid-template-columns: minmax(0, 1fr); } }
+/* Cor conforme o objetivo: no rumo = verde; contrário = âmbar. */
+.student-progress-card.tone-good .student-progress-value { color: var(--c-009d29); }
+.student-progress-card.tone-good .student-progress-badge { background: var(--c-dcfce3); color: var(--c-008923); }
+.student-progress-card.tone-attention .student-progress-value { color: var(--c-805b18); }
+.student-progress-card.tone-attention .student-progress-badge { background: var(--c-fff3d6); color: var(--c-805b18); }
