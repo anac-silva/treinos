@@ -45,3 +45,18 @@ test('gera uma página por treino com tema, dados do aluno e escape de HTML', ()
   assert.match(html, /ANA &lt;B&gt;/);
   assert.doesNotMatch(html, /<b>'/);
 });
+
+test('imagem de fundo: visibilidade, cores e canto seguem o tema do aluno', async () => {
+  const { buildWorkoutPdfHtml, imageLook } = await import('../src/lib/exportWorkoutPdf.js');
+  assert.deepEqual(imageLook({}), { opacity: 0.16, percent: 16, color: false, corner: true });
+  assert.equal(imageLook({ pdfImageOpacity: 200 }).percent, 100);
+  assert.equal(imageLook({ pdfImageOpacity: 1 }).percent, 5);
+  const sheet = { title: 'Ficha', blocks: [{ title: 'Treino A', exercises: [] }],
+    client: { name: 'Ana', pdfImageOpacity: 45, pdfImageColor: true, pdfImageCorner: true } };
+  const html = buildWorkoutPdfHtml(sheet, { images: ['data:image/png;base64,AAAA'] });
+  assert.match(html, /opacity: 0\.45; filter: none/);
+  assert.match(html, /<div class="corner"><img src="data:image\/png;base64,AAAA"/);
+  const plain = buildWorkoutPdfHtml({ ...sheet, client: { name: 'Ana', pdfImageCorner: false } }, { images: ['data:image/png;base64,AAAA'] });
+  assert.doesNotMatch(plain, /class="corner"/);
+  assert.match(plain, /opacity: 0\.16; filter: grayscale\(1\)/);
+});
