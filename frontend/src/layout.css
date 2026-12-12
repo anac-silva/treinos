@@ -419,3 +419,30 @@
 .catalog-filter { margin: 0; }
 .catalog-filter select { height: 40px; }
 .video-more { display: flex; justify-content: center; margin-top: 12px; }
+
+/* PDF do aluno: ajuste da imagem e prévia da página */
+.pdf-theme-look { display: grid; grid-template-columns: minmax(220px, 1fr) minmax(240px, 340px); gap: 16px; align-items: center; margin: 4px 0 12px; padding: 12px; border: 1px solid var(--line); border-radius: 10px; }
+.pdf-theme-look legend { padding: 0 6px; font-weight: 700; }
+.pdf-theme-look-controls { display: grid; gap: 10px; }
+.pdf-opacity { margin: 0; }
+.pdf-opacity input[type=range] { width: 100%; accent-color: var(--wine); }
+.pdf-opacity-scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+.pdf-check { display: flex; gap: 8px; align-items: center; font-size: 13px; cursor: pointer; }
+.pdf-check input { width: 16px; height: 16px; accent-color: var(--wine); }
+.pdf-theme-hint { color: var(--muted); }
+.pdf-preview { display: grid; grid-template-rows: 22% 1fr; gap: 4px; aspect-ratio: 297 / 210; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: #fff; box-shadow: 0 6px 18px rgba(0,0,0,.08); }
+.pdf-preview-top { display: grid; grid-template-columns: 1fr 22%; gap: 4px; min-height: 0; }
+.pdf-preview-top.with-corner { grid-template-columns: 20% 1fr 22%; }
+.pdf-preview-corner { display: grid; place-items: center; overflow: hidden; padding: 3px; border: 1.5px solid; border-radius: 6px; }
+.pdf-preview-corner img { width: 100%; height: 100%; object-fit: contain; }
+.pdf-preview-theme { display: grid; place-items: center; overflow: hidden; border-radius: 6px; font: 800 clamp(11px, 1.6vw, 18px)/1 Georgia, serif; letter-spacing: .08em; white-space: nowrap; }
+.pdf-preview-number { display: grid; place-items: center; border: 1.5px solid; border-radius: 6px; font-weight: 800; font-size: 18px; }
+.pdf-preview-table { position: relative; display: grid; grid-template-rows: repeat(6, 11%); align-content: start; gap: 4px; min-height: 0; padding-top: 4px; }
+.pdf-preview-table span { position: relative; z-index: 1; border-radius: 3px; opacity: .7; }
+.pdf-preview-watermark { position: absolute; z-index: 0; left: 50%; top: 50%; width: 46%; max-height: 100%; object-fit: contain; transform: translate(-50%, -50%); }
+@media (max-width: 760px) { .pdf-theme-look { grid-template-columns: 1fr; } }
+
+/* Observações do treino (A, B, C…): sempre visível no editor */
+.block-notes { margin: 6px 0 10px; }
+.block-notes small { color: var(--muted); font-weight: 400; }
+.block-notes textarea { min-height: 54px; resize: vertical; }
