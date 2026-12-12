@@ -112,3 +112,15 @@
 .aluno-demo-credit a { color: inherit; }
 .aluno-demo-embed iframe { display: block; width: 100%; height: 100%; border: 0; }
 .aluno-demo-embed.is-portrait { aspect-ratio: 9 / 16; max-height: 62dvh; margin: 0 auto; }
+
+/* Contador de treinos */
+.aluno-streak { display: grid; gap: 10px; margin: 0 0 16px; padding: 14px; border-radius: 16px; border: 1px solid var(--c-f0ebec); background: var(--c-fffefe); }
+.aluno-streak-numbers { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.aluno-streak-numbers p { display: grid; margin: 0; padding: 10px; border-radius: 12px; background: color-mix(in srgb, var(--wine) 8%, transparent); text-align: center; }
+.aluno-streak-numbers strong { color: var(--wine); font-size: 28px; line-height: 1.1; }
+.aluno-streak-numbers span { color: var(--muted); font-size: 12px; font-weight: 600; }
+.aluno-streak-week { display: grid; grid-template-columns: repeat(7, 1fr); gap: 6px; margin: 0; padding: 0; list-style: none; }
+.aluno-streak-week li { display: grid; place-items: center; aspect-ratio: 1; max-width: 40px; margin: 0 auto; width: 100%; border: 2px solid color-mix(in srgb, var(--wine) 25%, transparent); border-radius: 50%; font-size: 12px; font-weight: 700; color: var(--muted); }
+.aluno-streak-week li.is-trained { border-color: var(--wine); background: var(--wine); color: #fff; }
+.aluno-streak-week li.is-future { opacity: .45; }
+.aluno-streak-hint { margin: 0; color: var(--muted); font-size: 12px; text-align: center; }
