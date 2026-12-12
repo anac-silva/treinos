@@ -84,7 +84,12 @@ model Client {
   pdfTitle        String?      @db.VarChar(40)
   pdfColor        String?      @db.VarChar(7)
   pdfMascot       String?      @db.VarChar(20)
+  // Imagem de fundo do PDF: quanto aparece (5 a 100%), se mantém as cores e se também vai no canto superior esquerdo.
+  pdfImageOpacity Int          @default(16) @db.SmallInt
+  pdfImageColor   Boolean      @default(false)
+  pdfImageCorner  Boolean      @default(true)
   pdfImages       ClientThemeImage[]
+  trainingDays    TrainingDay[]
 
   @@index([status, name])
 }
@@ -308,4 +313,14 @@ model ClientThemeImage {
   createdAt DateTime @default(now()) @db.Timestamptz(3)
 
   @@unique([clientId, position])
+}
+
+// Dias em que o aluno treinou (marcados pelo app ao concluir a primeira série do dia): contador e semanas seguidas.
+model TrainingDay {
+  clientId  String   @db.Uuid
+  client    Client   @relation(fields: [clientId], references: [id], onDelete: Cascade)
+  day       DateTime @db.Date
+  createdAt DateTime @default(now()) @db.Timestamptz(3)
+
+  @@id([clientId, day])
 }

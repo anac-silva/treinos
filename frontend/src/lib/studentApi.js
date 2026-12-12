@@ -39,7 +39,7 @@ export function loadSheetOffline() {
   try { return JSON.parse(localStorage.getItem(SHEET_KEY)); } catch { return null; }
 }
 export function clearSheetOffline() {
-  try { localStorage.removeItem(SHEET_KEY); localStorage.removeItem(DONE_KEY); localStorage.removeItem(WEIGHTS_KEY); } catch { /* sem armazenamento */ }
+  try { localStorage.removeItem(SHEET_KEY); localStorage.removeItem(DONE_KEY); localStorage.removeItem(WEIGHTS_KEY); localStorage.removeItem('aluno-dias-pendentes'); } catch { /* sem armazenamento */ }
 }
 
 // Séries feitas no dia (com o peso usado em cada uma) e último peso por exercício, só no próprio aparelho.
@@ -60,4 +60,14 @@ export function loadWeights() {
 }
 export function saveWeights(weights) {
   try { localStorage.setItem(WEIGHTS_KEY, JSON.stringify(weights)); } catch { /* sem armazenamento */ }
+}
+
+// Dias de treino que não puderam ser enviados (sem internet na academia): ficam aqui até a próxima conexão.
+const PENDING_DAYS_KEY = 'aluno-dias-pendentes';
+export const todayKey = today;
+export function loadPendingDays() {
+  try { const stored = JSON.parse(localStorage.getItem(PENDING_DAYS_KEY)); return Array.isArray(stored) ? stored.filter((day) => typeof day === 'string') : []; } catch { return []; }
+}
+export function savePendingDays(days) {
+  try { if (days.length) localStorage.setItem(PENDING_DAYS_KEY, JSON.stringify([...new Set(days)].slice(-7))); else localStorage.removeItem(PENDING_DAYS_KEY); } catch { /* sem armazenamento */ }
 }

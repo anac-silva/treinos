@@ -21,7 +21,8 @@ export default function BlockFields({ block, onChange, exercises }) {
       <label className="field">Foco<input maxLength={100} value={block.focus} onChange={(event) => update('focus', event.target.value)} placeholder="Ex.: Superiores, Inferiores, Corpo inteiro" /></label>
       <label className="field">Tempo aprox. (min)<input type="number" min="1" max="600" value={block.durationMinutes ?? ''} onChange={(event) => update('durationMinutes', event.target.value)} placeholder="Ex.: 75" /></label>
     </div>
-    <details className="block-notes" open={block.notes ? true : undefined}><summary>Orientações deste treino</summary><label className="field"><span className="sr-only">Orientações do treino</span><textarea maxLength={5000} value={block.notes} onChange={(event) => update('notes', event.target.value)} /></label></details>
+    <label className="field block-notes">Observações do treino <small>(aparecem no rodapé da página do PDF e no app do aluno)</small>
+      <textarea maxLength={5000} rows={2} value={block.notes} onChange={(event) => update('notes', event.target.value)} placeholder="Ex.: Se algum exercício causar dor na lombar, pare e me avise." /></label>
     <div className="workout-add-exercise">
       <label className="field">Adicionar exercício<select value={selected} onChange={(event) => setSelected(event.target.value)}><option value="">Selecione um exercício</option>{exercises.map((exercise) => <option key={exercise.id} value={exercise.id}>{exercise.name}</option>)}</select></label>
       <button type="button" className="button button-outline workout-action-new" disabled={!selected} onClick={() => {

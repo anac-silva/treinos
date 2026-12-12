@@ -5,7 +5,7 @@ import { CreateWorkoutSheetDto, ListWorkoutsDto } from './workouts.dto';
 import { workoutInclude } from './workouts.shared';
 
 const sheetInclude = {
-  client: { select: { id: true, name: true, status: true, age: true, heightCm: true, goal: true, pdfTitle: true, pdfColor: true, pdfMascot: true,
+  client: { select: { id: true, name: true, status: true, age: true, heightCm: true, goal: true, pdfTitle: true, pdfColor: true, pdfMascot: true, pdfImageOpacity: true, pdfImageColor: true, pdfImageCorner: true,
     pdfImages: { orderBy: { position: 'asc' as const }, select: { id: true, position: true } },
     assessments: { orderBy: [{ assessedOn: 'desc' as const }, { createdAt: 'desc' as const }, { id: 'desc' as const }], take: 1, select: { nextAssessmentOn: true, weightKg: true, heightCm: true } } } },
   sourceSheet: { select: { id: true, title: true } },

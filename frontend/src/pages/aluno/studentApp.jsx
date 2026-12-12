@@ -6,7 +6,7 @@ import { demoByKey } from '../../lib/demoLibrary';
 import logo from '../../assets/Logo de Movimento e Longevidade.png';
 import { applyTheme } from '../../lib/theme';
 import { rowLayout } from '../../lib/exportWorkoutPdf';
-import { clearSheetOffline, clearStudentCsrf, loadProgress, loadSheetOffline, loadWeights, saveProgress, saveSheetOffline, saveWeights, studentApi } from '../../lib/studentApi';
+import { clearSheetOffline, clearStudentCsrf, loadProgress, loadSheetOffline, loadWeights, saveProgress, saveSheetOffline, saveWeights, studentApi, loadPendingDays, savePendingDays, todayKey } from '../../lib/studentApi';
 import './student.css';
 
 const LEVELS = { BASIC: 'Básico', INTERMEDIATE: 'Intermediário', ADVANCED: 'Avançado' };
@@ -197,6 +197,27 @@ function RestTimer({ timer, onSkip, onAdd }) {
   </div>;
 }
 
+const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
+const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
+
+/** Contador de treinos: dias treinados, semanas seguidas e os dias desta semana. */
+function StreakCard({ streak }) {
+  if (!streak) return null;
+  return <section className="aluno-streak" aria-label="Sua sequência de treinos">
+    <div className="aluno-streak-numbers">
+      <p><strong>🔥 {streak.totalDays}</strong><span>{streak.totalDays === 1 ? 'dia de treino' : 'dias de treino'}</span></p>
+      <p><strong>{streak.weekStreak}</strong><span>{streak.weekStreak === 1 ? 'semana seguida' : 'semanas seguidas'}</span></p>
+    </div>
+    <ol className="aluno-streak-week" aria-label="Esta semana">
+      {streak.thisWeek.map((day, index) => <li key={day.day} className={(day.trained ? 'is-trained' : '') + (day.future ? ' is-future' : '')}
+        aria-label={`${new Date(`${day.day}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long' })}: ${day.trained ? 'treinou' : day.future ? 'ainda não chegou' : 'sem treino'}`}>{WEEKDAYS[index]}</li>)}
+    </ol>
+    <p className="aluno-streak-hint">{streak.trainedToday ? 'Treino de hoje contado! 💪'
+      : streak.weekStreak > 0 && !streak.thisWeek.some((day) => day.trained) ? `Treine esta semana para manter ${plural(streak.weekStreak, 'semana seguida', 'semanas seguidas')}.`
+        : 'Conclua a primeira série para contar o treino de hoje.'}</p>
+  </section>;
+}
+
 function SheetScreen({ student, onLogout }) {
   const cached = useMemo(() => { const stored = loadSheetOffline(); return stored?.studentId === student.id ? stored : null; }, [student.id]);
   const [sheet, setSheet] = useState(cached?.sheet);
@@ -208,7 +229,26 @@ function SheetScreen({ student, onLogout }) {
   const [progress, setProgress] = useState(loadProgress);
   const [weights, setWeights] = useState(loadWeights);
   const [timer, setTimer] = useState(null);
+  const [streak, setStreak] = useState(null);
   const install = useInstallPrompt();
+
+  // Envia os dias de treino; sem internet, guarda para mandar na próxima vez que abrir o app.
+  const sendDays = useCallback(async (days) => {
+    let latest = null;
+    const left = [];
+    for (const day of days) {
+      try { latest = await studentApi('/training-days', { method: 'POST', body: { day } }); }
+      catch (failure) { if (failure.offline || failure.status >= 500) left.push(day); }
+    }
+    savePendingDays(left);
+    if (latest) setStreak(latest);
+  }, []);
+  useEffect(() => {
+    const controller = new AbortController();
+    const pending = loadPendingDays();
+    studentApi('/streak', { signal: controller.signal }).then((data) => { setStreak(data); if (pending.length) sendDays(pending); }).catch(() => {});
+    return () => controller.abort();
+  }, [sendDays]);
 
   const received = useCallback((data) => {
     setSheet(data.sheet); setOffline(false); setError(''); setLoading(false); setSavedAt(new Date().toISOString());
@@ -233,6 +273,9 @@ function SheetScreen({ student, onLogout }) {
   const updateProgress = (id, sets) => setProgress((current) => { const next = { ...current, [id]: { sets } }; saveProgress(next); return next; });
   const changeWeight = (id, value) => setWeights((current) => { const next = { ...current, [id]: value }; saveWeights(next); return next; });
   function completeSet(item) {
+    // Primeira série do dia: conta o dia de treino.
+    const firstToday = !Object.values(progress).some((entry) => entry?.sets?.length);
+    if (firstToday) sendDays([...loadPendingDays(), todayKey()]);
     const sets = [...setsOf(item), { weight: weightOf(item) || null, at: new Date().toISOString() }];
     updateProgress(item.id, sets);
     const last = sets.length >= item.sets && block.exercises.every((other) => other.id === item.id || setsOf(other).length >= other.sets);
@@ -253,6 +296,7 @@ function SheetScreen({ student, onLogout }) {
     </header>
     <main className="aluno-main">
       <p className="aluno-hello">Olá, {firstName(student.name)} 👋</p>
+      <StreakCard streak={streak} />
       {offline && <p className="aluno-banner"><FiWifiOff aria-hidden="true" /> Sem internet. Mostrando a ficha salva{savedAt ? ` em ${new Date(savedAt).toLocaleDateString('pt-BR')}` : ''}.</p>}
       {error && <p role="alert" className="aluno-error">{error} <button type="button" className="aluno-link" onClick={() => load()}>Tentar de novo</button></p>}
       {loading ? <p role="status" className="aluno-muted">Carregando seu treino…</p>
