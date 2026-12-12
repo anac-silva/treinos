@@ -53,12 +53,19 @@ function exerciseRow(item) {
   return `<tr>${group}<td>${escape(item.sets)}</td><td>${escape(item.repetitions)}</td><td>${dash(item.load)}</td><td>${rest(item.restSeconds)}</td>${notes}</tr>`;
 }
 
+/** Como a imagem de fundo aparece: visibilidade (5–100%, padrão 16%), cores e imagem no canto. */
+export function imageLook(client = {}) {
+  const percent = Number.isFinite(Number(client.pdfImageOpacity)) ? Math.min(100, Math.max(5, Number(client.pdfImageOpacity))) : 16;
+  return { opacity: percent / 100, percent, color: Boolean(client.pdfImageColor), corner: client.pdfImageCorner !== false };
+}
+
 export function buildWorkoutPdfHtml(sheet, { professional = '', images = [] } = {}) {
   const client = sheet.client || {};
   const last = client.assessments?.[0] || {};
   const palette = themePalette(client.pdfColor);
   const title = client.pdfTitle || client.name?.split(/\s+/)[0] || sheet.title;
   const backgrounds = images.length ? images : [mascotDataUrl(client.pdfMascot)].filter(Boolean);
+  const look = imageLook(client);
   const info = {
     name: client.name || 'Modelo de treino', age: client.age ?? '', height: formatHeight(client.heightCm ?? last.heightCm),
     weight: formatWeight(last.weightKg), goal: client.goal || '', frequency: sheet.frequency || '',
@@ -70,8 +77,8 @@ export function buildWorkoutPdfHtml(sheet, { professional = '', images = [] } = 
     const background = backgrounds.length ? backgrounds[index % backgrounds.length] : null;
     const headerNote = [block.durationMinutes && `Tempo aproximado de treino: ${block.durationMinutes} minutos`, block.focus].filter(Boolean).join(' · ');
     return `<section class="page" style="--size:${size}px">
-      <header class="top">
-        <div class="theme"><span>${upper(title)}</span><small>${escape(block.title)}</small></div>
+      <header class="top${background && look.corner ? ' with-corner' : ''}">
+        ${background && look.corner ? `<div class="corner"><img src="${escape(background)}" alt=""></div>` : ''}<div class="theme"><span>${upper(title)}</span><small>${escape(block.title)}</small></div>
         <div class="number"><span>TREINO</span><strong>${index + 1}</strong></div>
       </header>
       <div class="info">
@@ -97,7 +104,10 @@ export function buildWorkoutPdfHtml(sheet, { professional = '', images = [] } = 
     .page { position: relative; display: flex; flex-direction: column; gap: 5px; height: 195mm; overflow: hidden; break-after: page; }
     .page:last-child { break-after: auto; }
     .table-area { position: relative; flex: 1; min-height: 0; }
-    .watermark { position: absolute; z-index: 0; left: 50%; top: 55%; width: 46%; max-height: 92%; object-fit: contain; transform: translate(-50%, -50%); opacity: .16; filter: grayscale(1); }
+    .watermark { position: absolute; z-index: 0; left: 50%; top: 55%; width: 46%; max-height: 92%; object-fit: contain; transform: translate(-50%, -50%); opacity: ${look.opacity}; filter: ${look.color ? 'none' : 'grayscale(1)'}; }
+    .top.with-corner { grid-template-columns: 30mm 1fr 34mm; }
+    .corner { display: grid; place-items: center; overflow: hidden; padding: 2mm; border-radius: 10px; background: ${palette.softer}; border: 1.5px solid ${palette.main}; }
+    .corner img { width: 100%; height: 100%; object-fit: contain; }
     .top, .info, table, .notes { position: relative; z-index: 1; }
     .table-area table { height: calc(100% + 6px); }
     tbody tr { height: auto; }
