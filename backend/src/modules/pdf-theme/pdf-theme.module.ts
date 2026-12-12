@@ -1,7 +1,7 @@
 import { BadRequestException, Body, Controller, Delete, Get, HttpCode, Injectable, Module, NotFoundException, Param, ParseUUIDPipe, Patch, Post, Res, UploadedFile, UseInterceptors } from '@nestjs/common';
 import { FileInterceptor } from '@nestjs/platform-express';
 import { Throttle } from '@nestjs/throttler';
-import { IsIn, IsOptional, IsString, Matches, MaxLength } from 'class-validator';
+import { IsBoolean, IsIn, IsInt, IsOptional, IsString, Matches, Max, MaxLength, Min } from 'class-validator';
 import { Response } from 'express';
 import sharp from 'sharp';
 import { PrismaService } from '../../shared/database/prisma.service';
@@ -18,6 +18,12 @@ export class UpdatePdfThemeDto {
   color?: string | null;
   @IsOptional() @IsIn(PDF_MASCOTS)
   mascot?: string | null;
+  @IsOptional() @IsInt() @Min(5, { message: 'A visibilidade mínima é 5%.' }) @Max(100)
+  imageOpacity?: number;
+  @IsOptional() @IsBoolean()
+  imageColor?: boolean;
+  @IsOptional() @IsBoolean()
+  imageCorner?: boolean;
 }
 
 @Injectable()
@@ -25,10 +31,10 @@ export class PdfThemeService {
   constructor(private readonly database: PrismaService) {}
 
   async get(clientId: string) {
-    const client = await this.database.client.findUnique({ where: { id: clientId }, select: { pdfTitle: true, pdfColor: true, pdfMascot: true,
+    const client = await this.database.client.findUnique({ where: { id: clientId }, select: { pdfTitle: true, pdfColor: true, pdfMascot: true, pdfImageOpacity: true, pdfImageColor: true, pdfImageCorner: true,
       pdfImages: { orderBy: { position: 'asc' }, select: { id: true, position: true } } } });
     if (!client) throw new NotFoundException('Aluno não encontrado.');
-    return { title: client.pdfTitle, color: client.pdfColor, mascot: client.pdfMascot, images: client.pdfImages };
+    return { title: client.pdfTitle, color: client.pdfColor, mascot: client.pdfMascot, imageOpacity: client.pdfImageOpacity, imageColor: client.pdfImageColor, imageCorner: client.pdfImageCorner, images: client.pdfImages };
   }
 
   async update(clientId: string, dto: UpdatePdfThemeDto) {
@@ -36,6 +42,9 @@ export class PdfThemeService {
       ...(dto.title !== undefined && { pdfTitle: dto.title || null }),
       ...(dto.color !== undefined && { pdfColor: dto.color ? dto.color.toLowerCase() : null }),
       ...(dto.mascot !== undefined && { pdfMascot: dto.mascot && dto.mascot !== 'none' ? dto.mascot : null }),
+      ...(dto.imageOpacity !== undefined && { pdfImageOpacity: dto.imageOpacity }),
+      ...(dto.imageColor !== undefined && { pdfImageColor: dto.imageColor }),
+      ...(dto.imageCorner !== undefined && { pdfImageCorner: dto.imageCorner }),
     } }).catch(() => { throw new NotFoundException('Aluno não encontrado.'); });
     return this.get(clientId);
   }
