@@ -21,6 +21,11 @@ export class StudentLoginDto {
   password!: string;
 }
 
+export class TrainingDayDto {
+  @IsString() @Matches(/^\d{4}-\d{2}-\d{2}$/, { message: 'Dia inválido.' })
+  day!: string;
+}
+
 export class StudentChangePasswordDto {
   @IsString() @Length(1, 128)
   currentPassword!: string;
@@ -87,6 +92,17 @@ export class StudentController {
   async changePassword(@Req() request: StudentRequest, @Body() body: StudentChangePasswordDto, @Res({ passthrough: true }) response: Response) {
     const { access, session } = request.student!;
     return this.respond(response, await this.students.changePassword(access, session.id, body.currentPassword, body.newPassword));
+  }
+
+  @UseGuards(StudentGuard) @Get('streak')
+  streak(@Req() request: StudentRequest) {
+    return this.students.streak(request.student!.access.clientId);
+  }
+
+  @UseGuards(StudentGuard) @Post('training-days') @HttpCode(200)
+  @Throttle({ default: { limit: 30, ttl: 60_000 } })
+  markDay(@Req() request: StudentRequest, @Body() body: TrainingDayDto) {
+    return this.students.markTrainingDay(request.student!.access.clientId, body.day);
   }
 
   @UseGuards(StudentGuard) @Get('sheet')

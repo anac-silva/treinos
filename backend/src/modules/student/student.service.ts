@@ -1,6 +1,7 @@
 import { BadRequestException, ConflictException, Inject, Injectable, NotFoundException, OnModuleInit, UnauthorizedException } from '@nestjs/common';
 import { randomBytes } from 'node:crypto';
 import { PrismaService } from '../../shared/database/prisma.service';
+import { acceptableDay, streakSummary } from './streak';
 import { APP_CONFIG, AppConfig } from '../../shared/config';
 import { hashPassword, verifyPassword } from '../auth/password';
 import { csrfForSession, tokenHash } from '../auth/auth.service';
@@ -118,6 +119,19 @@ export class StudentService implements OnModuleInit {
       return tx.studentAccess.findUniqueOrThrow({ where: { clientId: access.clientId }, include: { client: { select: { id: true, name: true, status: true } } } });
     });
     return { student: publicStudent(updated), token: next.token, csrfToken: next.csrfToken, expiresAt: next.data.expiresAt };
+  }
+
+  /** Contador do app: dias treinados e semanas seguidas. */
+  async streak(clientId: string) {
+    const rows = await this.database.trainingDay.findMany({ where: { clientId }, select: { day: true }, orderBy: { day: 'asc' } });
+    return streakSummary(rows.map((row) => row.day.toISOString().slice(0, 10)));
+  }
+
+  /** Marca o dia como treinado (repetir no mesmo dia não conta duas vezes). */
+  async markTrainingDay(clientId: string, day: string) {
+    if (!acceptableDay(day)) throw new BadRequestException('Dia de treino inválido.');
+    await this.database.trainingDay.createMany({ data: [{ clientId, day: new Date(`${day}T00:00:00Z`) }], skipDuplicates: true });
+    return this.streak(clientId);
   }
 
   async currentSheet(clientId: string) {
