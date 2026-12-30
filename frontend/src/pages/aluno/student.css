@@ -129,3 +129,7 @@
 .aluno-streak-week li.is-trained { border-color: var(--wine); background: var(--wine); color: #fff; }
 .aluno-streak-week li.is-future { opacity: .45; }
 @media (max-width: 340px) { .aluno-streak-week li { width: 19px; height: 19px; font-size: 9px; } }
+
+/* Demonstração em GIF */
+.aluno-demo-gif { aspect-ratio: auto; background: #fff; }
+.aluno-demo-gif img { display: block; width: 100%; height: auto; max-height: 62dvh; object-fit: contain; }

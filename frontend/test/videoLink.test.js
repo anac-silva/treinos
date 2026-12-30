@@ -20,3 +20,10 @@ test('outros links abrem fora; inválidos são recusados', () => {
   assert.equal(videoLink('javascript:alert(1)'), null);
   assert.equal(videoLink(''), null);
 });
+
+test('GIFs aparecem direto no app', () => {
+  const gif = videoLink('https://cdn.jsdelivr.net/gh/JahelCuadrado/ExerciseGymGifsDB@v1.1.0/biceps/barbell-curl.gif');
+  assert.equal(gif.kind, 'image');
+  assert.equal(gif.image, 'https://cdn.jsdelivr.net/gh/JahelCuadrado/ExerciseGymGifsDB@v1.1.0/biceps/barbell-curl.gif');
+  assert.equal(gif.embed, null);
+});
