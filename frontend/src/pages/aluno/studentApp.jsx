@@ -7,6 +7,7 @@ import logo from '../../assets/Logo de Movimento e Longevidade.png';
 import { applyTheme } from '../../lib/theme';
 import { rowLayout } from '../../lib/exportWorkoutPdf';
 import { clearSheetOffline, clearStudentCsrf, loadProgress, loadSheetOffline, loadWeights, saveProgress, saveSheetOffline, saveWeights, studentApi, loadPendingDays, savePendingDays, todayKey } from '../../lib/studentApi';
+import { askRestAlertPermission, cancelRestAlert, scheduleRestAlert } from '../../lib/restAlert';
 import './student.css';
 
 const LEVELS = { BASIC: 'Básico', INTERMEDIATE: 'Intermediário', ADVANCED: 'Avançado' };
@@ -186,12 +187,11 @@ function RestTimer({ timer, onSkip, onAdd }) {
   const left = Math.max(0, Math.ceil((timer.endsAt - now) / 1000));
   useEffect(() => {
     if (left > 0) return;
-    try { navigator.vibrate?.([200, 100, 200]); } catch { /* sem vibração */ }
-    const id = setTimeout(onSkip, 2500);
-    return () => clearTimeout(id);
-  }, [left, onSkip]);
+    // Fica na tela até o aluno concluir a próxima série ou fechar o aviso.
+    try { navigator.vibrate?.([300, 120, 300]); } catch { /* sem vibração */ }
+  }, [left]);
   return <div className={'aluno-rest theme-fixed' + (left === 0 ? ' is-over' : '')} role="timer" aria-live="off">
-    <div><span>{left === 0 ? 'Bora!' : 'Descanso'}</span><strong>{left === 0 ? 'Próxima série' : formatClock(left)}</strong><small>{timer.label}</small></div>
+    <div><span>{left === 0 ? 'Bora!' : 'Descanso'}</span><strong>{left === 0 ? (timer.nextExercise ? 'Próximo exercício' : 'Próxima série') : formatClock(left)}</strong><small>{timer.label}</small></div>
     {left > 0 && <button type="button" onClick={onAdd}>+15 s</button>}
     <button type="button" onClick={onSkip}>{left === 0 ? 'Fechar' : 'Pular'}</button>
   </div>;
@@ -200,21 +200,22 @@ function RestTimer({ timer, onSkip, onAdd }) {
 const WEEKDAYS = ['S', 'T', 'Q', 'Q', 'S', 'S', 'D'];
 const plural = (count, one, many) => `${count} ${count === 1 ? one : many}`;
 
-/** Contador de treinos: dias treinados, semanas seguidas e os dias desta semana. */
+/** Contador de treinos compacto: dias treinados, semanas seguidas e os dias desta semana numa linha só. */
 function StreakCard({ streak }) {
   if (!streak) return null;
-  return <section className="aluno-streak" aria-label="Sua sequência de treinos">
-    <div className="aluno-streak-numbers">
-      <p><strong>🔥 {streak.totalDays}</strong><span>{streak.totalDays === 1 ? 'dia de treino' : 'dias de treino'}</span></p>
-      <p><strong>{streak.weekStreak}</strong><span>{streak.weekStreak === 1 ? 'semana seguida' : 'semanas seguidas'}</span></p>
-    </div>
+  const hint = streak.trainedToday ? 'Treino de hoje contado! 💪'
+    : streak.weekStreak > 0 && !streak.thisWeek.some((day) => day.trained) ? `Treine esta semana para manter ${plural(streak.weekStreak, 'semana seguida', 'semanas seguidas')}.`
+      : 'Conclua a primeira série para contar o treino de hoje.';
+  return <section className="aluno-streak" aria-label="Sua sequência de treinos" title={hint}>
+    <p className="aluno-streak-numbers">
+      <span><strong>🔥 {streak.totalDays}</strong> {streak.totalDays === 1 ? 'dia' : 'dias'}</span>
+      <span><strong>{streak.weekStreak}</strong> {streak.weekStreak === 1 ? 'semana seguida' : 'semanas seguidas'}</span>
+    </p>
     <ol className="aluno-streak-week" aria-label="Esta semana">
       {streak.thisWeek.map((day, index) => <li key={day.day} className={(day.trained ? 'is-trained' : '') + (day.future ? ' is-future' : '')}
         aria-label={`${new Date(`${day.day}T12:00:00`).toLocaleDateString('pt-BR', { weekday: 'long' })}: ${day.trained ? 'treinou' : day.future ? 'ainda não chegou' : 'sem treino'}`}>{WEEKDAYS[index]}</li>)}
     </ol>
-    <p className="aluno-streak-hint">{streak.trainedToday ? 'Treino de hoje contado! 💪'
-      : streak.weekStreak > 0 && !streak.thisWeek.some((day) => day.trained) ? `Treine esta semana para manter ${plural(streak.weekStreak, 'semana seguida', 'semanas seguidas')}.`
-        : 'Conclua a primeira série para contar o treino de hoje.'}</p>
+    <span className="sr-only">{hint}</span>
   </section>;
 }
 
@@ -279,11 +280,20 @@ function SheetScreen({ student, onLogout }) {
     const sets = [...setsOf(item), { weight: weightOf(item) || null, at: new Date().toISOString() }];
     updateProgress(item.id, sets);
     const last = sets.length >= item.sets && block.exercises.every((other) => other.id === item.id || setsOf(other).length >= other.sets);
-    if (item.restSeconds && !last) setTimer({ endsAt: restUntil(item.restSeconds), label: sets.length >= item.sets ? 'Exercício concluído. Vá para o próximo.' : `${item.exercise.name} · série ${sets.length + 1} de ${item.sets}` });
+    if (item.restSeconds && !last) {
+      askRestAlertPermission();
+      const nextExercise = sets.length >= item.sets;
+      setTimer({ endsAt: restUntil(item.restSeconds), nextExercise, label: nextExercise ? 'Exercício concluído. Vá para o próximo.' : `${item.exercise.name} · série ${sets.length + 1} de ${item.sets}` });
+    }
     else setTimer(null);
   }
   const undoSet = (item) => { updateProgress(item.id, setsOf(item).slice(0, -1)); setTimer(null); };
   const closeTimer = useCallback(() => setTimer(null), []);
+  // Notificação no celular quando o descanso acabar com o app fora da tela.
+  useEffect(() => {
+    if (timer) scheduleRestAlert(timer.endsAt, timer.label);
+    else cancelRestAlert();
+  }, [timer]);
   const exercisesDone = block ? block.exercises.filter((item) => setsOf(item).length >= item.sets).length : 0;
 
   return <Shell>
@@ -295,18 +305,18 @@ function SheetScreen({ student, onLogout }) {
       </div>
     </header>
     <main className="aluno-main">
-      <p className="aluno-hello">Olá, {firstName(student.name)} 👋</p>
+      <section className="aluno-welcome">
+        <h1>Olá, {firstName(student.name)} 👋</h1>
+        {sheet && <p className="aluno-goal"><span>Objetivo</span> {sheet.title}</p>}
+        {sheet && (sheet.goal || sheet.validUntil) && <p className="aluno-muted aluno-goal-meta">{[sheet.goal, sheet.validUntil && `válida até ${formatDate(sheet.validUntil)}`].filter(Boolean).join(' · ')}</p>}
+      </section>
       <StreakCard streak={streak} />
       {offline && <p className="aluno-banner"><FiWifiOff aria-hidden="true" /> Sem internet. Mostrando a ficha salva{savedAt ? ` em ${new Date(savedAt).toLocaleDateString('pt-BR')}` : ''}.</p>}
       {error && <p role="alert" className="aluno-error">{error} <button type="button" className="aluno-link" onClick={() => load()}>Tentar de novo</button></p>}
       {loading ? <p role="status" className="aluno-muted">Carregando seu treino…</p>
         : !sheet ? <section className="aluno-empty"><h1>Nenhuma ficha ativa</h1><p>Assim que seu personal montar sua ficha, ela aparece aqui.</p></section>
           : <>
-            <section className="aluno-sheet-head">
-              <h1>{sheet.title}</h1>
-              <p className="aluno-muted">{[sheet.goal, sheet.validUntil && `válida até ${formatDate(sheet.validUntil)}`].filter(Boolean).join(' · ')}</p>
-              {sheet.notes && <p className="aluno-plain-note">{sheet.notes}</p>}
-            </section>
+            {sheet.notes && <p className="aluno-plain-note">{sheet.notes}</p>}
             {blocks.length > 0 && <nav className="aluno-tabs" aria-label="Treinos da ficha">
               {blocks.map((item, index) => <button key={item.id} type="button" className={index === active ? 'is-active theme-fixed' : ''} aria-current={index === active ? 'true' : undefined} onClick={() => setActive(index)}>
                 <strong>Treino {letter(index)}</strong><span>{item.title}</span>
