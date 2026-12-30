@@ -446,3 +446,6 @@
 .block-notes { margin: 6px 0 10px; }
 .block-notes small { color: var(--muted); font-weight: 400; }
 .block-notes textarea { min-height: 54px; resize: vertical; }
+
+.video-preview-gif { aspect-ratio: auto; background: #fff; }
+.video-preview-gif img { display: block; width: 100%; height: auto; max-height: 60vh; object-fit: contain; }
