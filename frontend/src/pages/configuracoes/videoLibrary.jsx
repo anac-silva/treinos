@@ -102,6 +102,7 @@ function AddVideoForm({ onAdded }) {
     <p className="video-add-hint" aria-live="polite">
       {!url.trim() ? 'Links do YouTube, Instagram e Google Drive tocam dentro do app do aluno. Outros links abrem em nova aba.'
         : !link ? 'O link precisa começar com https://'
+          : link.image ? <><FiCheckCircle aria-hidden="true" /> GIF: aparece dentro do app do aluno.</>
           : link.embed ? <><FiCheckCircle aria-hidden="true" /> {link.label}: vai tocar dentro do app do aluno.{link.kind === 'drive' ? ' No Drive, deixe o arquivo como “Qualquer pessoa com o link”.' : ''}</>
             : `Link de ${link.label}: o aluno abre em nova aba.`}
     </p>
