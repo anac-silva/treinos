@@ -1,6 +1,6 @@
 // Reconhece links de vídeo para tocar dentro do app (sem sair da tela) e mostrar miniatura.
 // YouTube (watch, youtu.be, shorts), Google Drive (arquivo compartilhado) e Instagram (post/reel).
-// Outros links https continuam abrindo em nova aba.
+// GIFs/imagens (.gif, .webp, .png, .jpg) aparecem direto no app. Outros links https abrem em nova aba.
 const YT = /^(?:www\.|m\.)?(?:youtube\.com|youtube-nocookie\.com)$/i;
 
 export function videoLink(url) {
@@ -24,5 +24,7 @@ export function videoLink(url) {
     const post = parsed.pathname.match(/^\/(?:[^/]+\/)?(?:p|reel|reels|tv)\/([A-Za-z0-9_-]{5,})/)?.[1];
     if (post) return { kind: 'instagram', label: 'Instagram', portrait: true, thumb: null, embed: `https://www.instagram.com/p/${post}/embed/` };
   }
+  // GIF/imagem de demonstração (ex.: banco de GIFs servido pelo jsDelivr): mostra direto no app.
+  if (/\.(gif|webp|png|jpe?g)$/i.test(parsed.pathname)) return { kind: 'image', label: 'GIF', portrait: false, thumb: parsed.href, embed: null, image: parsed.href };
   return { kind: 'link', label: host.replace(/^www\./, ''), portrait: false, thumb: null, embed: null };
 }
